@@ -1,0 +1,371 @@
+
+import math
+
+# =====================================================
+# CSA06 - DESIGN AND ANALYSIS OF ALGORITHMS
+# CO1 - ASSESSMENT TOOL 1
+# SCALABILITY AUDIT OF SHOPSPHERE
+# =====================================================
+
+# Common input
+n = 1000000
+SERVER_SPEED = 10
+TIME_LIMIT = 600
+
+print("=" * 65)
+print("       SHOPSPHERE - SCALABILITY AUDIT")
+print("=" * 65)
+
+
+# =====================================================
+# MODULE M1 - DUPLICATE LISTING DETECTOR
+# =====================================================
+
+def duplicate_detector(products):
+    comparisons = 0
+    duplicates = []
+
+    for i in range(len(products) - 1):
+        for j in range(i + 1, len(products)):
+            comparisons += 1
+
+            if (products[i][0] == products[j][0]
+                    and products[i][1] == products[j][1]):
+                duplicates.append(j)
+
+    return comparisons, duplicates
+
+
+print("\nMODULE M1 - DUPLICATE LISTING DETECTOR")
+
+products = [
+    ("Laptop", "Seller1"),
+    ("Phone", "Seller2"),
+    ("Laptop", "Seller1"),
+    ("Tablet", "Seller3"),
+    ("Phone", "Seller4")
+]
+
+comparisons, duplicates = duplicate_detector(products)
+
+print("Sample products:", products)
+print("Number of comparisons:", comparisons)
+print("Duplicate positions:", duplicates)
+
+m1_operations = n * (n - 1) // 2
+m1_time = m1_operations / SERVER_SPEED
+
+print("Operations for n =", n, ":", m1_operations)
+print("Running time in seconds:", m1_time)
+print("Time Complexity: O(n^2)")
+print("Space Complexity: O(1) auxiliary space")
+
+
+# =====================================================
+# MODULE M2 - API RATE LIMITER
+# =====================================================
+
+def api_rate_limiter(n):
+    i = 1
+    operations = 0
+
+    while i < n:
+        for j in range(i):
+            operations += 1
+
+        i = i * 2
+
+    return operations
+
+
+print("\nMODULE M2 - API RATE LIMITER")
+
+m2_operations = api_rate_limiter(n)
+m2_time = m2_operations / SERVER_SPEED
+
+print("Input size:", n)
+print("Total audit operations:", m2_operations)
+print("Running time in seconds:", m2_time)
+
+print("Time Complexity: O(n)")
+print("Space Complexity: O(1)")
+
+# Verification for n = 1024
+print("\nVerification for n = 1024:")
+
+verification = api_rate_limiter(1024)
+
+print("Total audit operations:", verification)
+
+
+# =====================================================
+# MODULE M3 - PRODUCT SEARCH
+# =====================================================
+
+# Version S1 - Sequential Search
+
+def sequential_search(arr, key):
+    comparisons = 0
+
+    for i in range(len(arr)):
+        comparisons += 1
+
+        if arr[i] == key:
+            return i, comparisons
+
+    return -1, comparisons
+
+
+# Version S2 - Binary Search
+
+def binary_search(arr, key):
+    low = 0
+    high = len(arr) - 1
+    comparisons = 0
+
+    while low <= high:
+        mid = (low + high) // 2
+        comparisons += 1
+
+        if arr[mid] == key:
+            return mid, comparisons
+
+        elif arr[mid] < key:
+            low = mid + 1
+
+        else:
+            high = mid - 1
+
+    return -1, comparisons
+
+
+print("\nMODULE M3 - PRODUCT SEARCH")
+
+catalogue = [10, 20, 30, 40, 50, 60, 70, 80, 90]
+key = 70
+
+# Sequential Search
+position, s1_comparisons = sequential_search(catalogue, key)
+
+print("\nVersion S1 - Sequential Search")
+print("Search key:", key)
+print("Position:", position)
+print("Comparisons:", s1_comparisons)
+print("Time Complexity: O(n)")
+print("Space Complexity: O(1)")
+
+# Binary Search
+position, s2_comparisons = binary_search(catalogue, key)
+
+print("\nVersion S2 - Binary Search")
+print("Search key:", key)
+print("Position:", position)
+print("Comparisons:", s2_comparisons)
+print("Time Complexity: O(log n)")
+print("Space Complexity: O(1)")
+
+
+# Average comparisons for Sequential Search
+
+p = 0.5
+
+average_s1 = n * (1 - p / 2) + p / 2
+
+print("\nAverage Sequential Search Comparisons")
+print("Probability p:", p)
+print("Average comparisons:", average_s1)
+
+
+# =====================================================
+# MODULE M4 - RECOMMENDATION ENGINE
+# =====================================================
+
+# Current design:
+# T(n) = 4T(n/2) + n
+
+# Proposed design:
+# T(n) = 2T(n/2) + n
+
+
+print("\nMODULE M4 - RECOMMENDATION ENGINE")
+
+# Current design: dominant-term estimate
+m4_current_operations = n ** 2
+
+m4_current_time = (
+    m4_current_operations / SERVER_SPEED
+)
+
+print("\nCurrent Design")
+print("Recurrence: T(n) = 4T(n/2) + n")
+print("Operations (asymptotic estimate):",
+      m4_current_operations)
+print("Running time in seconds:", m4_current_time)
+print("Time Complexity: O(n^2)")
+
+# Proposed design: dominant-term estimate
+m4_proposed_operations = n * math.log2(n)
+
+m4_proposed_time = (
+    m4_proposed_operations / SERVER_SPEED
+)
+
+print("\nProposed Design")
+print("Recurrence: T(n) = 2T(n/2) + n")
+print("Operations (asymptotic estimate):",
+      round(m4_proposed_operations))
+print("Running time in seconds:", m4_proposed_time)
+print("Time Complexity: O(n log n)")
+
+
+# =====================================================
+# MODULE M5 - SALES ANALYTICS ENGINE
+# =====================================================
+
+# T(n) = 2T(n/2) + n log n
+
+
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+
+    mid = len(arr) // 2
+
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+
+    result = []
+    i = 0
+    j = 0
+
+    while i < len(left) and j < len(right):
+
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i += 1
+
+        else:
+            result.append(right[j])
+            j += 1
+
+    result.extend(left[i:])
+    result.extend(right[j:])
+
+    return result
+
+
+print("\nMODULE M5 - SALES ANALYTICS ENGINE")
+
+sales = [4500, 1200, 7800, 2300, 9000,
+         3500, 6700, 1500, 8200]
+
+sorted_sales = merge_sort(sales)
+
+print("Original sales:", sales)
+print("Sorted sales:", sorted_sales)
+
+m5_operations = n * (math.log2(n) ** 2)
+
+m5_time = m5_operations / SERVER_SPEED
+
+print("Recurrence: T(n) = 2T(n/2) + n log n")
+print("Operations (asymptotic estimate):",
+      round(m5_operations))
+print("Running time in seconds:", m5_time)
+print("Time Complexity: O(n log^2 n)")
+
+
+# =====================================================
+# BEST, AVERAGE AND WORST CASE ANALYSIS
+# =====================================================
+
+print("\nBEST, AVERAGE AND WORST CASE ANALYSIS")
+
+print("\nSequential Search - S1")
+
+print("Best case comparisons: 1")
+print("Average case comparisons:", (n + 1) / 2)
+print("Worst case comparisons:", n)
+
+print("\nBinary Search - S2")
+
+print("Best case comparisons: 1")
+print("Worst case comparisons:",
+      math.ceil(math.log2(n + 1)))
+
+
+# =====================================================
+# ASYMPTOTIC BOUND
+# =====================================================
+
+print("\nASYMPTOTIC BOUND ANALYSIS")
+
+def report_generator(n):
+    return 3 * n**2 + 10 * n * math.log2(n) + 50
+
+
+f_value = report_generator(n)
+
+print("f(n) = 3n^2 + 10n log n + 50")
+print("f(n) value:", round(f_value))
+
+print("Lower constant c1 = 3")
+print("Upper constant c2 = 63")
+print("n0 = 1")
+
+print("Theta Complexity: O(n^2)")
+print("Not O(n): Verified theoretically")
+
+
+# =====================================================
+# SCALABILITY DECISION
+# =====================================================
+
+print("\n" + "=" * 65)
+print("             SCALABILITY DECISION")
+print("=" * 65)
+
+modules = [
+    ("M1 - Duplicate Detector", m1_operations),
+    ("M2 - API Rate Limiter", m2_operations),
+    ("M3 - Binary Search", math.ceil(math.log2(n + 1))),
+    ("M4 - Current Design", m4_current_operations),
+    ("M4 - Proposed Design", m4_proposed_operations),
+    ("M5 - Sales Analytics", m5_operations)
+]
+
+for name, operations in modules:
+
+    running_time = operations / SERVER_SPEED
+
+    print("\nModule:", name)
+    print("Operations:", round(operations))
+    print("Running time (seconds):", round(running_time, 2))
+
+    if running_time <= TIME_LIMIT:
+        print("Decision: MEETS 10-MINUTE LIMIT")
+
+    else:
+        print("Decision: FAILS 10-MINUTE LIMIT")
+
+
+# =====================================================
+# FINAL RECOMMENDATIONS
+# =====================================================
+
+print("\n" + "=" * 65)
+print("               FINAL RECOMMENDATIONS")
+print("=" * 65)
+
+print("1. Redesign M1 using hash-based duplicate detection.")
+print("2. Optimize M2 using efficient request auditing.")
+print("3. Retain M3 Binary Search for product retrieval.")
+print("4. Redesign M4 to remove unnecessary replication.")
+print("5. Optimize M5 sorting and analytics operations.")
+
+print("\nFinal Conclusion:")
+print("Efficient algorithms improve ShopSphere scalability.")
+print("The platform must optimize its high-complexity modules.")
+
+print("\nPROGRAM EXECUTED SUCCESSFULLY")
+print("=" * 65)
